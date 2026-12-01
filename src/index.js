@@ -16,3 +16,22 @@ class Ship {
     return this.hits === this.length;
   }
 }
+
+class Gameboard {
+  constructor() {
+    this.grid = [];
+
+    for (let y = 0; y < 10; y++) {
+      const row = [];
+      for (let x = 0; x < 10; x++) {
+        row.push({
+          ship: null,
+          isAttacked: false,
+        });
+      }
+      this.grid.push(row);
+    }
+
+    this.fleet = [];
+  }
+}
