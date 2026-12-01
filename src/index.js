@@ -34,4 +34,13 @@ class Gameboard {
 
     this.fleet = [];
   }
+
+  placeAllShips() {
+    const lengths = [5, 4, 3, 3, 2];
+    const ships = lengths.map((length) => new Ship(length));
+
+    ships.forEach((ship) => {
+      this.placeShip(ship);
+    });
+  }
 }
