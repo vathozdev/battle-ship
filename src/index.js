@@ -43,4 +43,52 @@ class Gameboard {
       this.placeShip(ship);
     });
   }
+
+  placeShip(ship) {
+    const orientation = Math.floor(Math.random() * 2);
+    let validPosition;
+    let randomX;
+    let randomY;
+    if (orientation === 0) {
+      do {
+        randomX = Math.floor(Math.random() * (10 - ship.length + 1));
+        randomY = Math.floor(Math.random() * 10);
+        validPosition = true;
+
+        for (let i = 0; i < ship.length; i++) {
+          if (this.grid[randomY][randomX + i].ship !== null) {
+            validPosition = false;
+            break;
+          }
+        }
+
+        if (validPosition) {
+          for (let i = 0; i < ship.length; i++) {
+            this.grid[randomY][randomX + i].ship = ship;
+          }
+        }
+      } while (!validPosition);
+    } else {
+      do {
+        randomY = Math.floor(Math.random() * (10 - ship.length + 1));
+        randomX = Math.floor(Math.random() * 10);
+        validPosition = true;
+
+        for (let i = 0; i < ship.length; i++) {
+          if (this.grid[randomY + i][randomX].ship !== null) {
+            validPosition = false;
+            break;
+          }
+        }
+
+        if (validPosition) {
+          for (let i = 0; i < ship.length; i++) {
+            this.grid[randomY + i][randomX].ship = ship;
+          }
+        }
+      } while (!validPosition);
+    }
+
+    this.fleet.push(ship);
+  }
 }
