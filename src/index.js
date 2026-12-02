@@ -108,6 +108,14 @@ class Gameboard {
       return "miss";
     }
   }
+
+  areAllShipsSunk() {
+    if (this.fleet.length === 0) {
+      return false;
+    } else {
+      return this.fleet.every((ship) => ship.isSunk());
+    }
+  }
 }
 
 export { Gameboard, Ship };
