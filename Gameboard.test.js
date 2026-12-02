@@ -1,4 +1,4 @@
-import { Gameboard } from "./src/index.js";
+import { Gameboard, Ship } from "./src/index.js";
 import { jest } from "@jest/globals";
 
 describe("Gameboard ship placement", () => {
@@ -95,5 +95,43 @@ describe("Gameboard receiveAttack", () => {
     expect(board.receiveAttack(10, 2)).toBe("invalid");
     expect(board.receiveAttack(2, -1)).toBe("invalid");
     expect(board.receiveAttack(2, 10)).toBe("invalid");
+  });
+});
+
+describe("areAllShipsSunk", () => {
+  test("returns false when the fleet is empty", () => {
+    const board = new Gameboard();
+
+    expect(board.areAllShipsSunk()).toBe(false);
+  });
+
+  test("returns false when at least one ship is not sunk", () => {
+    const board = new Gameboard();
+    const ship1 = new Ship(2);
+    const ship2 = new Ship(3);
+
+    ship1.hit();
+    ship1.hit();
+
+    board.fleet.push(ship1, ship2);
+
+    expect(board.areAllShipsSunk()).toBe(false);
+  });
+
+  test("returns true when all ships are sunk", () => {
+    const board = new Gameboard();
+    const ship1 = new Ship(2);
+    const ship2 = new Ship(3);
+
+    ship1.hit();
+    ship1.hit();
+
+    ship2.hit();
+    ship2.hit();
+    ship2.hit();
+
+    board.fleet.push(ship1, ship2);
+
+    expect(board.areAllShipsSunk()).toBe(true);
   });
 });
