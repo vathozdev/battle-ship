@@ -118,4 +118,11 @@ class Gameboard {
   }
 }
 
-export { Gameboard, Ship };
+class Player {
+  constructor(player) {
+    this.player = player;
+    this.gameBoard = new Gameboard();
+  }
+}
+
+export { Gameboard, Ship, Player };
