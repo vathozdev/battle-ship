@@ -1,5 +1,3 @@
-console.log("template works");
-
 class Ship {
   constructor(length) {
     this.length = length;
