@@ -92,3 +92,5 @@ class Gameboard {
     this.fleet.push(ship);
   }
 }
+
+export { Gameboard };
