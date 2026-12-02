@@ -20,6 +20,7 @@ class Ship {
 class Gameboard {
   constructor() {
     this.grid = [];
+    this.missedAttacks = [];
 
     for (let y = 0; y < 10; y++) {
       const row = [];
