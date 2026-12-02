@@ -1,4 +1,5 @@
 import { Gameboard } from "./src/index.js";
+import { jest } from "@jest/globals";
 
 describe("Gameboard ship placement", () => {
   test("places all five ships", () => {
@@ -47,5 +48,52 @@ describe("Gameboard ship placement", () => {
       .sort((a, b) => a - b);
 
     expect(lengths).toEqual([2, 3, 3, 4, 5]);
+  });
+});
+
+describe("Gameboard receiveAttack", () => {
+  test("registers a hit and calls the ship's hit method", () => {
+    const board = new Gameboard();
+    const mockShip = { hit: jest.fn() };
+
+    board.grid[2][3].ship = mockShip;
+
+    const result = board.receiveAttack(3, 2);
+
+    expect(result).toBe("hit");
+    expect(mockShip.hit).toHaveBeenCalledTimes(1);
+    expect(board.grid[2][3].isAttacked).toBe(true);
+  });
+
+  test("records a missed attack", () => {
+    const board = new Gameboard();
+
+    const result = board.receiveAttack(3, 2);
+
+    expect(result).toBe("miss");
+    expect(board.missedAttacks).toContainEqual([3, 2]);
+    expect(board.grid[2][3].isAttacked).toBe(true);
+  });
+
+  test("does not allow attacking the same cell twice", () => {
+    const board = new Gameboard();
+    const mockShip = { hit: jest.fn() };
+
+    board.grid[2][3].ship = mockShip;
+
+    board.receiveAttack(3, 2);
+    const secondResult = board.receiveAttack(3, 2);
+
+    expect(secondResult).toBe("invalid");
+    expect(mockShip.hit).toHaveBeenCalledTimes(1);
+  });
+
+  test("rejects coordinates outside the board", () => {
+    const board = new Gameboard();
+
+    expect(board.receiveAttack(-1, 2)).toBe("invalid");
+    expect(board.receiveAttack(10, 2)).toBe("invalid");
+    expect(board.receiveAttack(2, -1)).toBe("invalid");
+    expect(board.receiveAttack(2, 10)).toBe("invalid");
   });
 });

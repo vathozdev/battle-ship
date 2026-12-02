@@ -94,23 +94,22 @@ class Gameboard {
   }
 
   receiveAttack(x, y) {
- if (x < 0 || x > 9 || y < 0 || y > 9 ) {
-    return "invalid"; 
-        
+    if (x < 0 || x > 9 || y < 0 || y > 9) {
+      return "invalid";
     }
     if (this.grid[y][x].isAttacked === true) {
-        return "invalid";
+      return "invalid";
     }
-        this.grid[y][x].isAttacked = true;
-    
-    if (this.grid[y][x].ship !== null) {
-       this.grid[y][x].ship.hit()
-        return "hit";
-    }
-    else {
+    this.grid[y][x].isAttacked = true;
 
- this.missedAttacks.push([x, y]); 
-    return "miss"}
+    if (this.grid[y][x].ship !== null) {
+      this.grid[y][x].ship.hit();
+      return "hit";
+    } else {
+      this.missedAttacks.push([x, y]);
+      return "miss";
+    }
+  }
 }
 
 export { Gameboard };
