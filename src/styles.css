@@ -70,9 +70,38 @@ h1 {
 }
 
 .cell.occupied {
-  background-color: #702f3b;
   border: 1px solid #3e2027;
   box-shadow: inset 1px 1px #a65c68;
+}
+
+.cell.ship-1 {
+  background-color: #702f3b;
+  border-color: #3e2027;
+  box-shadow: inset 1px 1px #a65c68;
+}
+
+.cell.ship-2 {
+  background-color: #35618a;
+  border-color: #1e3a56;
+  box-shadow: inset 1px 1px #739bc0;
+}
+
+.cell.ship-3 {
+  background-color: #4f7b45;
+  border-color: #2f4d29;
+  box-shadow: inset 1px 1px #91b887;
+}
+
+.cell.ship-4 {
+  background-color: #b86b38;
+  border-color: #75401f;
+  box-shadow: inset 1px 1px #dda77f;
+}
+
+.cell.ship-5 {
+  background-color: #76629c;
+  border-color: #4b3e65;
+  box-shadow: inset 1px 1px #aa9bc5;
 }
 
 @media (max-width: 750px) {

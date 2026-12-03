@@ -9,7 +9,7 @@ const computerBoardContainer = document.getElementById("computer-board");
 let player1;
 let player2;
 
-function renderBoard(grid, container, showShips) {
+function renderBoard(grid, fleet, container, showShips) {
   grid.forEach((row, i) => {
     row.forEach((cell, j) => {
       const cellDiv = document.createElement("div");
@@ -18,6 +18,10 @@ function renderBoard(grid, container, showShips) {
       cellDiv.dataset.x = j;
       if (cell.ship !== null && showShips) {
         cellDiv.classList.add("occupied");
+        const shipIndex = fleet.indexOf(cell.ship);
+        if (shipIndex !== -1) {
+          cellDiv.classList.add(`ship-${shipIndex + 1}`);
+        }
       }
       container.appendChild(cellDiv);
     });
@@ -32,6 +36,15 @@ startBtn.addEventListener("click", () => {
   const playerGrid = player1.gameBoard.grid;
   const computerGrid = player2.gameBoard.grid;
 
-  renderBoard(playerGrid, playerBoardContainer, true);
-  renderBoard(computerGrid, computerBoardContainer, false);
+  playerBoardContainer.replaceChildren();
+  computerBoardContainer.replaceChildren();
+
+  renderBoard(playerGrid, player1.gameBoard.fleet, playerBoardContainer, true);
+
+  renderBoard(
+    computerGrid,
+    player2.gameBoard.fleet,
+    computerBoardContainer,
+    false,
+  );
 });
