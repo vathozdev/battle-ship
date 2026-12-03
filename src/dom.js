@@ -1,4 +1,5 @@
 import { Player } from "./index.js";
+import "./styles.css";
 
 console.log("dom.js loaded");
 
