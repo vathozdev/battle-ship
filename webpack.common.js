@@ -1,7 +1,7 @@
 import HtmlWebpackPlugin from "html-webpack-plugin";
 
 export default {
-  entry: "./src/index.js",
+  entry: "./src/dom.js",
 
   plugins: [
     new HtmlWebpackPlugin({

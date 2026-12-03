@@ -1,5 +1,7 @@
 import { Player } from "./index.js";
 
+console.log("dom.js loaded");
+
 const startBtn = document.getElementById("start");
 const playerBoardContainer = document.getElementById("player-board");
 const computerBoardContainer = document.getElementById("computer-board");
