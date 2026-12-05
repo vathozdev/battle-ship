@@ -91,3 +91,36 @@ computerBoardContainer.addEventListener("click", (event) => {
     }
   }
 });
+
+function playRound(x, y) {
+  const attackedCell = player2.gameBoard.receiveAttack(x, y);
+  const clickedCell = computerBoardContainer.querySelector(
+    `.cell[data-x="${x}"][data-y="${y}"]`,
+  );
+
+  if (attackedCell === "hit") {
+    clickedCell.classList.add("hit-cell");
+  } else if (attackedCell === "miss") {
+    clickedCell.classList.add("miss-cell");
+  }
+
+  if (attackedCell !== "invalid") {
+    if (player2.gameBoard.areAllShipsSunk()) {
+      return;
+    }
+    const computerAttackData = player2.computerAttack(player1.gameBoard);
+
+    const computerAttackedCell = playerBoardContainer.querySelector(
+      `.cell[data-x="${computerAttackData.x}"][data-y="${computerAttackData.y}"]`,
+    );
+
+    if (computerAttackData.attackedCell === "hit") {
+      computerAttackedCell.classList.add("hit-cell");
+    } else if (computerAttackData.attackedCell === "miss") {
+      computerAttackedCell.classList.add("miss-cell");
+    }
+    if (player1.gameBoard.areAllShipsSunk()) {
+      return;
+    }
+  }
+}
