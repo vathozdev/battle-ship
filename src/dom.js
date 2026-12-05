@@ -8,6 +8,7 @@ const playerBoardContainer = document.getElementById("player-board");
 const computerBoardContainer = document.getElementById("computer-board");
 let player1;
 let player2;
+let gameOver = false;
 
 function renderBoard(grid, fleet, container, showShips) {
   grid.forEach((row, i) => {
@@ -28,6 +29,7 @@ function renderBoard(grid, fleet, container, showShips) {
   });
 }
 startBtn.addEventListener("click", () => {
+  gameOver = false;
   player1 = new Player("Player 1");
   player2 = new Player("Player 2");
   player1.gameBoard.placeAllShips();
@@ -50,6 +52,9 @@ startBtn.addEventListener("click", () => {
 });
 
 computerBoardContainer.addEventListener("click", (event) => {
+  if (gameOver) {
+    return;
+  }
   const clickedCell = event.target.closest(".cell");
 
   if (clickedCell === null) {
@@ -82,6 +87,7 @@ function playRound(x, y) {
 
   if (attackedCell !== "invalid") {
     if (player2.gameBoard.areAllShipsSunk()) {
+      gameOver = true;
       return;
     }
     const computerAttackData = player2.computerAttack(player1.gameBoard);
@@ -96,6 +102,7 @@ function playRound(x, y) {
       computerAttackedCell.classList.add("miss-cell");
     }
     if (player1.gameBoard.areAllShipsSunk()) {
+      gameOver = true;
       return;
     }
   }
