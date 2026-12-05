@@ -135,7 +135,13 @@ class Player {
 
     const attackedCell = opponentBoard.receiveAttack(x, y);
 
-    return attackedCell;
+    const attackData = {
+      x,
+      y,
+      attackedCell,
+    };
+
+    return attackData;
   }
 }
 
