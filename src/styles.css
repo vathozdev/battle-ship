@@ -107,6 +107,13 @@ h1 {
   background-color: #35618a;
 }
 
+.info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
 @media (max-width: 750px) {
   #board-container {
     flex-direction: column;
