@@ -75,5 +75,19 @@ computerBoardContainer.addEventListener("click", (event) => {
     } else if (attackedCell === "miss") {
       clickedCell.classList.add("miss-cell");
     }
+
+    if (attackedCell !== "invalid") {
+      const computerAttackData = player2.computerAttack(player1.gameBoard);
+
+      const computerAttackedCell = playerBoardContainer.querySelector(
+        `.cell[data-x="${computerAttackData.x}"][data-y="${computerAttackData.y}"]`,
+      );
+
+      if (computerAttackData.attackedCell === "hit") {
+        computerAttackedCell.classList.add("hit-cell");
+      } else if (computerAttackData.attackedCell === "miss") {
+        computerAttackedCell.classList.add("miss-cell");
+      }
+    }
   }
 });
