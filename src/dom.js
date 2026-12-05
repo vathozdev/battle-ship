@@ -54,42 +54,18 @@ computerBoardContainer.addEventListener("click", (event) => {
 
   if (clickedCell === null) {
     return;
-  } else {
-    const coordinateX = Number(clickedCell.dataset.x);
-    const coordinateY = Number(clickedCell.dataset.y);
-
-    if (
-      clickedCell.classList.contains("hit-cell") ||
-      clickedCell.classList.contains("miss-cell")
-    ) {
-      return;
-    }
-
-    const attackedCell = player2.gameBoard.receiveAttack(
-      coordinateX,
-      coordinateY,
-    );
-
-    if (attackedCell === "hit") {
-      clickedCell.classList.add("hit-cell");
-    } else if (attackedCell === "miss") {
-      clickedCell.classList.add("miss-cell");
-    }
-
-    if (attackedCell !== "invalid") {
-      const computerAttackData = player2.computerAttack(player1.gameBoard);
-
-      const computerAttackedCell = playerBoardContainer.querySelector(
-        `.cell[data-x="${computerAttackData.x}"][data-y="${computerAttackData.y}"]`,
-      );
-
-      if (computerAttackData.attackedCell === "hit") {
-        computerAttackedCell.classList.add("hit-cell");
-      } else if (computerAttackData.attackedCell === "miss") {
-        computerAttackedCell.classList.add("miss-cell");
-      }
-    }
   }
+  const coordinateX = Number(clickedCell.dataset.x);
+  const coordinateY = Number(clickedCell.dataset.y);
+
+  if (
+    clickedCell.classList.contains("hit-cell") ||
+    clickedCell.classList.contains("miss-cell")
+  ) {
+    return;
+  }
+
+  playRound(coordinateX, coordinateY);
 });
 
 function playRound(x, y) {
