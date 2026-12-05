@@ -48,3 +48,32 @@ startBtn.addEventListener("click", () => {
     false,
   );
 });
+
+computerBoardContainer.addEventListener("click", (event) => {
+  const clickedCell = event.target.closest(".cell");
+
+  if (clickedCell === null) {
+    return;
+  } else {
+    const coordinateX = Number(clickedCell.dataset.x);
+    const coordinateY = Number(clickedCell.dataset.y);
+
+    if (
+      clickedCell.classList.contains("hit-cell") ||
+      clickedCell.classList.contains("miss-cell")
+    ) {
+      return;
+    }
+
+    const attackedCell = player2.gameBoard.receiveAttack(
+      coordinateX,
+      coordinateY,
+    );
+
+    if (attackedCell === "hit") {
+      clickedCell.classList.add("hit-cell");
+    } else if (attackedCell === "miss") {
+      clickedCell.classList.add("miss-cell");
+    }
+  }
+});
