@@ -123,6 +123,20 @@ class Player {
     this.player = player;
     this.gameBoard = new Gameboard();
   }
+
+  computerAttack(opponentBoard) {
+    let x = Math.floor(Math.random() * 10);
+    let y = Math.floor(Math.random() * 10);
+
+    while (opponentBoard.grid[y][x].isAttacked) {
+      x = Math.floor(Math.random() * 10);
+      y = Math.floor(Math.random() * 10);
+    }
+
+    const attackedCell = opponentBoard.receiveAttack(x, y);
+
+    return attackedCell;
+  }
 }
 
 export { Gameboard, Ship, Player };
