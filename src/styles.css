@@ -75,40 +75,35 @@ h1 {
 }
 
 .cell.ship-1 {
-  background-color: #702f3b;
-  border-color: #3e2027;
-  box-shadow: inset 1px 1px #a65c68;
+  background-color: #50565c;
+  border-color: #30363b;
 }
 
 .cell.ship-2 {
-  background-color: #35618a;
-  border-color: #1e3a56;
-  box-shadow: inset 1px 1px #739bc0;
+  background-color: #62605a;
+  border-color: #393833;
 }
 
 .cell.ship-3 {
-  background-color: #4f7b45;
-  border-color: #2f4d29;
-  box-shadow: inset 1px 1px #91b887;
+  background-color: #455751;
+  border-color: #293b35;
 }
 
 .cell.ship-4 {
-  background-color: #b86b38;
-  border-color: #75401f;
-  box-shadow: inset 1px 1px #dda77f;
+  background-color: #5c5058;
+  border-color: #382f35;
 }
 
 .cell.ship-5 {
-  background-color: #76629c;
-  border-color: #4b3e65;
-  box-shadow: inset 1px 1px #aa9bc5;
+  background-color: #394b5b;
+  border-color: #243440;
 }
 
-.hit-cell {
+.cell.hit-cell {
   background-color: #702f3b;
 }
 
-.miss-cell {
+.cell.miss-cell {
   background-color: #35618a;
 }
 
