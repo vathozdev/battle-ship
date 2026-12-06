@@ -7,6 +7,11 @@ const startBtn = document.getElementById("start");
 const playerBoardContainer = document.getElementById("player-board");
 const computerBoardContainer = document.getElementById("computer-board");
 const messageElement = document.querySelector("#message-container h2");
+const popupContainer = document.getElementById("popup-container");
+const playAgainBtn = document.getElementById("play-again");
+const popUpMessage = document.querySelector("#popup-container h2");
+popupContainer.style.display = "none";
+
 let player1;
 let player2;
 let gameOver = false;
@@ -93,6 +98,7 @@ function playRound(x, y) {
     displayMessages("player", attackedCell);
     isComputerTurn = true;
     if (player2.gameBoard.areAllShipsSunk()) {
+      displayGameOverMessage("player");
       gameOver = true;
       return;
     }
@@ -117,6 +123,7 @@ function playRound(x, y) {
       isComputerTurn = false;
 
       if (player1.gameBoard.areAllShipsSunk()) {
+        displayGameOverMessage("computer");
         gameOver = true;
         return;
       }
@@ -143,3 +150,17 @@ function displayMessages(attacker, result) {
 
   messageElement.textContent = resultMsg;
 }
+
+function displayGameOverMessage(winner) {
+  if (winner === "player") {
+    popUpMessage.textContent = "Congratulations! You won!";
+  } else if (winner === "computer") {
+    popUpMessage.textContent = "Game Over! The computer won.";
+  }
+  popupContainer.style.display = "flex";
+}
+
+playAgainBtn.addEventListener("click", () => {
+  popupContainer.style.display = "none";
+  startBtn.click();
+});
