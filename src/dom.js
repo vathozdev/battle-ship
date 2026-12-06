@@ -6,9 +6,11 @@ console.log("dom.js loaded");
 const startBtn = document.getElementById("start");
 const playerBoardContainer = document.getElementById("player-board");
 const computerBoardContainer = document.getElementById("computer-board");
+const messageElement = messageContainer.querySelector("h2");
 let player1;
 let player2;
 let gameOver = false;
+
 
 function renderBoard(grid, fleet, container, showShips) {
   grid.forEach((row, i) => {
@@ -30,6 +32,7 @@ function renderBoard(grid, fleet, container, showShips) {
 }
 startBtn.addEventListener("click", () => {
   gameOver = false;
+  messageElement.textContent = "Click on the computer's board to attack.";
   player1 = new Player("Player 1");
   player2 = new Player("Player 2");
   player1.gameBoard.placeAllShips();
@@ -106,4 +109,24 @@ function playRound(x, y) {
       return;
     }
   }
+}
+
+displayMessages(attacker, result) {
+  let attackerMsg = "";
+  if (attacker === "player") {
+    attackerMsg = "You attacked the computer's board.";
+  } else if (attacker === "computer") {
+    attackerMsg = "The computer attacked your board.";
+  }
+  
+  let resultMsg = "";
+  if (result === "hit") {
+    resultMsg = `${attackerMsg} It was a hit!`;
+  } else if (result === "miss") {
+    resultMsg = `${attackerMsg} It was a miss.`;
+  } else if (result === "invalid") {
+    resultMsg = `${attackerMsg} Invalid attack.`;
+  }
+  
+  messageElement.textContent = resultMsg;
 }
