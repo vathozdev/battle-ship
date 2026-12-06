@@ -6,11 +6,11 @@ console.log("dom.js loaded");
 const startBtn = document.getElementById("start");
 const playerBoardContainer = document.getElementById("player-board");
 const computerBoardContainer = document.getElementById("computer-board");
-const messageElement = messageContainer.querySelector("h2");
+const messageElement = document.querySelector("#message-container h2");
 let player1;
 let player2;
 let gameOver = false;
-
+let isComputerTurn = false;
 
 function renderBoard(grid, fleet, container, showShips) {
   grid.forEach((row, i) => {
@@ -32,6 +32,7 @@ function renderBoard(grid, fleet, container, showShips) {
 }
 startBtn.addEventListener("click", () => {
   gameOver = false;
+  isComputerTurn = false;
   messageElement.textContent = "Click on the computer's board to attack.";
   player1 = new Player("Player 1");
   player2 = new Player("Player 2");
@@ -55,7 +56,7 @@ startBtn.addEventListener("click", () => {
 });
 
 computerBoardContainer.addEventListener("click", (event) => {
-  if (gameOver) {
+  if (gameOver || isComputerTurn) {
     return;
   }
   const clickedCell = event.target.closest(".cell");
@@ -89,36 +90,48 @@ function playRound(x, y) {
   }
 
   if (attackedCell !== "invalid") {
+    displayMessages("player", attackedCell);
+    isComputerTurn = true;
     if (player2.gameBoard.areAllShipsSunk()) {
       gameOver = true;
       return;
     }
-    const computerAttackData = player2.computerAttack(player1.gameBoard);
 
-    const computerAttackedCell = playerBoardContainer.querySelector(
-      `.cell[data-x="${computerAttackData.x}"][data-y="${computerAttackData.y}"]`,
-    );
+    setTimeout(() => {
+      if (gameOver) {
+        isComputerTurn = false;
+        return;
+      }
+      const computerAttackData = player2.computerAttack(player1.gameBoard);
+      const computerAttackedCell = playerBoardContainer.querySelector(
+        `.cell[data-x="${computerAttackData.x}"][data-y="${computerAttackData.y}"]`,
+      );
 
-    if (computerAttackData.attackedCell === "hit") {
-      computerAttackedCell.classList.add("hit-cell");
-    } else if (computerAttackData.attackedCell === "miss") {
-      computerAttackedCell.classList.add("miss-cell");
-    }
-    if (player1.gameBoard.areAllShipsSunk()) {
-      gameOver = true;
-      return;
-    }
+      if (computerAttackData.attackedCell === "hit") {
+        computerAttackedCell.classList.add("hit-cell");
+      } else if (computerAttackData.attackedCell === "miss") {
+        computerAttackedCell.classList.add("miss-cell");
+      }
+
+      displayMessages("computer", computerAttackData.attackedCell);
+      isComputerTurn = false;
+
+      if (player1.gameBoard.areAllShipsSunk()) {
+        gameOver = true;
+        return;
+      }
+    }, 2000);
   }
 }
 
-displayMessages(attacker, result) {
+function displayMessages(attacker, result) {
   let attackerMsg = "";
   if (attacker === "player") {
     attackerMsg = "You attacked the computer's board.";
   } else if (attacker === "computer") {
     attackerMsg = "The computer attacked your board.";
   }
-  
+
   let resultMsg = "";
   if (result === "hit") {
     resultMsg = `${attackerMsg} It was a hit!`;
@@ -127,6 +140,6 @@ displayMessages(attacker, result) {
   } else if (result === "invalid") {
     resultMsg = `${attackerMsg} Invalid attack.`;
   }
-  
+
   messageElement.textContent = resultMsg;
 }
