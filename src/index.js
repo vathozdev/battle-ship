@@ -129,107 +129,138 @@ class Player {
   }
 
   computerAttack(opponentBoard) {
-    let targetMode = this.targetMemory.length > 0;
     let x;
     let y;
 
-    const chooseRandomTarget = () => {
-      x = Math.floor(Math.random() * 10);
-      y = Math.floor(Math.random() * 10);
+    const isValidUnattacked = (targetX, targetY) =>
+      targetX >= 0 &&
+      targetX < 10 &&
+      targetY >= 0 &&
+      targetY < 10 &&
+      !opponentBoard.grid[targetY][targetX].isAttacked;
 
-      while (opponentBoard.grid[y][x].isAttacked) {
-        x = Math.floor(Math.random() * 10);
-        y = Math.floor(Math.random() * 10);
+    const chooseRandomTarget = () => {
+      const availableCells = [];
+
+      for (let row = 0; row < 10; row++) {
+        for (let col = 0; col < 10; col++) {
+          if (!opponentBoard.grid[row][col].isAttacked) {
+            availableCells.push([col, row]);
+          }
+        }
       }
+
+      if (availableCells.length === 0) return false;
+
+      const randomIndex = Math.floor(Math.random() * availableCells.length);
+      [x, y] = availableCells[randomIndex];
+      return true;
     };
 
-    if (!targetMode) {
-      chooseRandomTarget();
+    const activeHits = this.targetMemory.filter((record) => {
+      if (record.condition !== "hit") return false;
+      const [hitX, hitY] = record.coordinate;
+      const cell = opponentBoard.grid[hitY][hitX];
+      return !cell.ship || !cell.ship.isSunk();
+    });
+
+    if (activeHits.length === 0) {
+      this.targetMemory.length = 0;
+      if (!chooseRandomTarget()) return null;
     } else {
-      const hits = this.targetMemory.filter(
-        (record) => record.condition === "hit",
+      let possibleTargets = [];
+
+      if (activeHits.length === 1) {
+        const [hitX, hitY] = activeHits[0].coordinate;
+        possibleTargets = [
+          [hitX - 1, hitY],
+          [hitX + 1, hitY],
+          [hitX, hitY - 1],
+          [hitX, hitY + 1],
+        ];
+      } else {
+        const coordinates = activeHits.map((hit) => hit.coordinate);
+        const sameRow = coordinates.every(
+          ([, hitY]) => hitY === coordinates[0][1],
+        );
+        const sameCol = coordinates.every(
+          ([hitX]) => hitX === coordinates[0][0],
+        );
+
+        if (sameRow) {
+          const hitXs = coordinates.map(([hitX]) => hitX);
+          const hitY = coordinates[0][1];
+          possibleTargets = [
+            [Math.min(...hitXs) - 1, hitY],
+            [Math.max(...hitXs) + 1, hitY],
+          ];
+        } else if (sameCol) {
+          const hitYs = coordinates.map(([, hitY]) => hitY);
+          const hitX = coordinates[0][0];
+          possibleTargets = [
+            [hitX, Math.min(...hitYs) - 1],
+            [hitX, Math.max(...hitYs) + 1],
+          ];
+        } else {
+          coordinates.forEach(([hitX, hitY]) => {
+            possibleTargets.push(
+              [hitX - 1, hitY],
+              [hitX + 1, hitY],
+              [hitX, hitY - 1],
+              [hitX, hitY + 1],
+            );
+          });
+        }
+      }
+
+      const validTargets = possibleTargets.filter(([targetX, targetY]) =>
+        isValidUnattacked(targetX, targetY),
       );
 
-      if (hits.length === 0) {
-        this.targetMemory.length = 0;
-        targetMode = false;
-        chooseRandomTarget();
+      if (validTargets.length > 0) {
+        const randomIndex = Math.floor(Math.random() * validTargets.length);
+        [x, y] = validTargets[randomIndex];
       } else {
-        let possibleTargets = [];
-
-        if (hits.length === 1) {
-          const [hitX, hitY] = hits[0].coordinate;
-
-          possibleTargets = [
+        const fallbackTargets = [];
+        activeHits.forEach(({ coordinate: [hitX, hitY] }) => {
+          fallbackTargets.push(
             [hitX - 1, hitY],
             [hitX + 1, hitY],
             [hitX, hitY - 1],
             [hitX, hitY + 1],
-          ];
-        } else {
-          const coordinates = hits.map((hit) => hit.coordinate);
-          const sameRow = coordinates.every(
-            ([hitX, hitY]) => hitY === coordinates[0][1],
           );
+        });
 
-          if (sameRow) {
-            const hitXs = coordinates.map(([hitX]) => hitX);
-            const minX = Math.min(...hitXs);
-            const maxX = Math.max(...hitXs);
-            const hitY = coordinates[0][1];
-
-            possibleTargets = [
-              [minX - 1, hitY],
-              [maxX + 1, hitY],
-            ];
-          } else {
-            const hitYs = coordinates.map(([, hitY]) => hitY);
-            const minY = Math.min(...hitYs);
-            const maxY = Math.max(...hitYs);
-            const hitX = coordinates[0][0];
-
-            possibleTargets = [
-              [hitX, minY - 1],
-              [hitX, maxY + 1],
-            ];
-          }
-        }
-
-        const validTargets = possibleTargets.filter(
-          ([targetX, targetY]) =>
-            targetX >= 0 &&
-            targetX < 10 &&
-            targetY >= 0 &&
-            targetY < 10 &&
-            !opponentBoard.grid[targetY][targetX].isAttacked,
+        const validFallbacks = fallbackTargets.filter(([targetX, targetY]) =>
+          isValidUnattacked(targetX, targetY),
         );
 
-        if (validTargets.length > 0) {
-          const randomIndex = Math.floor(Math.random() * validTargets.length);
-          [x, y] = validTargets[randomIndex];
-        } else {
-          this.targetMemory.length = 0;
-          targetMode = false;
-          chooseRandomTarget();
+        if (validFallbacks.length > 0) {
+          const randomIndex = Math.floor(Math.random() * validFallbacks.length);
+          [x, y] = validFallbacks[randomIndex];
+        } else if (!chooseRandomTarget()) {
+          return null;
         }
       }
     }
 
     const attackedCell = opponentBoard.receiveAttack(x, y);
 
-    if (attackedCell === "sunk") {
-      this.targetMemory.length = 0;
-    } else if (attackedCell === "hit" || targetMode) {
+    if (attackedCell === "hit") {
       this.targetMemory.push(this.createAttackRecord([x, y], attackedCell));
+    } else if (attackedCell === "sunk") {
+      this.targetMemory = this.targetMemory.filter((record) => {
+        const [hitX, hitY] = record.coordinate;
+        const cell = opponentBoard.grid[hitY][hitX];
+        return cell.ship && !cell.ship.isSunk();
+      });
     }
 
-    const attackData = {
+    return {
       x,
       y,
       attackedCell,
     };
-
-    return attackData;
   }
 
   createAttackRecord([x, y], condition) {

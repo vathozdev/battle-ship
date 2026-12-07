@@ -127,7 +127,7 @@ function playRound(x, y) {
         gameOver = true;
         return;
       }
-    }, 2000);
+    }, 200);
   }
 }
 
@@ -146,6 +146,8 @@ function displayMessages(attacker, result) {
     resultMsg = `${attackerMsg} It was a miss.`;
   } else if (result === "invalid") {
     resultMsg = `${attackerMsg} Invalid attack.`;
+  } else if (result === "sunk") {
+    resultMsg = `${attackerMsg} You sunk a ship!`;
   }
 
   messageElement.textContent = resultMsg;
