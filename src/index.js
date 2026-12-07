@@ -125,6 +125,7 @@ class Player {
   constructor(player) {
     this.player = player;
     this.gameBoard = new Gameboard();
+    this.targetMemory = [];
   }
 
   computerAttack(opponentBoard) {
@@ -145,6 +146,14 @@ class Player {
     };
 
     return attackData;
+  }
+
+  createAttackRecord([x, y], condition) {
+    const targetMemory = {
+      coordinate: [x, y],
+      condition: condition,
+    };
+    return targetMemory;
   }
 }
 
