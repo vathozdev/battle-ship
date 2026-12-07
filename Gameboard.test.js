@@ -54,7 +54,10 @@ describe("Gameboard ship placement", () => {
 describe("Gameboard receiveAttack", () => {
   test("registers a hit and calls the ship's hit method", () => {
     const board = new Gameboard();
-    const mockShip = { hit: jest.fn() };
+    const mockShip = {
+      hit: jest.fn(),
+      isSunk: jest.fn().mockReturnValue(false),
+    };
 
     board.grid[2][3].ship = mockShip;
 
@@ -77,7 +80,11 @@ describe("Gameboard receiveAttack", () => {
 
   test("does not allow attacking the same cell twice", () => {
     const board = new Gameboard();
-    const mockShip = { hit: jest.fn() };
+
+    const mockShip = {
+      hit: jest.fn(),
+      isSunk: jest.fn().mockReturnValue(false),
+    };
 
     board.grid[2][3].ship = mockShip;
 
@@ -134,4 +141,17 @@ describe("areAllShipsSunk", () => {
 
     expect(board.areAllShipsSunk()).toBe(true);
   });
+});
+
+test("returns sunk when the final hit sinks a ship", () => {
+  const board = new Gameboard();
+  const ship = new Ship(2);
+
+  board.grid[0][0].ship = ship;
+  board.grid[0][1].ship = ship;
+  board.fleet.push(ship);
+
+  expect(board.receiveAttack(0, 0)).toBe("hit");
+  expect(board.receiveAttack(1, 0)).toBe("sunk");
+  expect(board.areAllShipsSunk()).toBe(true);
 });
