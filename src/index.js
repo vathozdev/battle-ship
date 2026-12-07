@@ -102,6 +102,9 @@ class Gameboard {
 
     if (this.grid[y][x].ship !== null) {
       this.grid[y][x].ship.hit();
+      if (this.grid[y][x].ship.isSunk()) {
+        return "sunk";
+      }
       return "hit";
     } else {
       this.missedAttacks.push([x, y]);
