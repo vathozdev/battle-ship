@@ -129,15 +129,99 @@ class Player {
   }
 
   computerAttack(opponentBoard) {
-    let x = Math.floor(Math.random() * 10);
-    let y = Math.floor(Math.random() * 10);
+    let targetMode = this.targetMemory.length > 0;
+    let x;
+    let y;
 
-    while (opponentBoard.grid[y][x].isAttacked) {
+    const chooseRandomTarget = () => {
       x = Math.floor(Math.random() * 10);
       y = Math.floor(Math.random() * 10);
+
+      while (opponentBoard.grid[y][x].isAttacked) {
+        x = Math.floor(Math.random() * 10);
+        y = Math.floor(Math.random() * 10);
+      }
+    };
+
+    if (!targetMode) {
+      chooseRandomTarget();
+    } else {
+      const hits = this.targetMemory.filter(
+        (record) => record.condition === "hit",
+      );
+
+      if (hits.length === 0) {
+        this.targetMemory.length = 0;
+        targetMode = false;
+        chooseRandomTarget();
+      } else {
+        let possibleTargets = [];
+
+        if (hits.length === 1) {
+          const [hitX, hitY] = hits[0].coordinate;
+
+          possibleTargets = [
+            [hitX - 1, hitY],
+            [hitX + 1, hitY],
+            [hitX, hitY - 1],
+            [hitX, hitY + 1],
+          ];
+        } else {
+          const coordinates = hits.map((hit) => hit.coordinate);
+          const sameRow = coordinates.every(
+            ([hitX, hitY]) => hitY === coordinates[0][1],
+          );
+
+          if (sameRow) {
+            const hitXs = coordinates.map(([hitX]) => hitX);
+            const minX = Math.min(...hitXs);
+            const maxX = Math.max(...hitXs);
+            const hitY = coordinates[0][1];
+
+            possibleTargets = [
+              [minX - 1, hitY],
+              [maxX + 1, hitY],
+            ];
+          } else {
+            const hitYs = coordinates.map(([, hitY]) => hitY);
+            const minY = Math.min(...hitYs);
+            const maxY = Math.max(...hitYs);
+            const hitX = coordinates[0][0];
+
+            possibleTargets = [
+              [hitX, minY - 1],
+              [hitX, maxY + 1],
+            ];
+          }
+        }
+
+        const validTargets = possibleTargets.filter(
+          ([targetX, targetY]) =>
+            targetX >= 0 &&
+            targetX < 10 &&
+            targetY >= 0 &&
+            targetY < 10 &&
+            !opponentBoard.grid[targetY][targetX].isAttacked,
+        );
+
+        if (validTargets.length > 0) {
+          const randomIndex = Math.floor(Math.random() * validTargets.length);
+          [x, y] = validTargets[randomIndex];
+        } else {
+          this.targetMemory.length = 0;
+          targetMode = false;
+          chooseRandomTarget();
+        }
+      }
     }
 
     const attackedCell = opponentBoard.receiveAttack(x, y);
+
+    if (attackedCell === "sunk") {
+      this.targetMemory.length = 0;
+    } else if (attackedCell === "hit" || targetMode) {
+      this.targetMemory.push(this.createAttackRecord([x, y], attackedCell));
+    }
 
     const attackData = {
       x,
