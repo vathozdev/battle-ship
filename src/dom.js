@@ -88,7 +88,7 @@ function playRound(x, y) {
     `.cell[data-x="${x}"][data-y="${y}"]`,
   );
 
-  if (attackedCell === "hit") {
+  if (attackedCell === "hit" || attackedCell === "sunk") {
     clickedCell.classList.add("hit-cell");
   } else if (attackedCell === "miss") {
     clickedCell.classList.add("miss-cell");
@@ -113,7 +113,10 @@ function playRound(x, y) {
         `.cell[data-x="${computerAttackData.x}"][data-y="${computerAttackData.y}"]`,
       );
 
-      if (computerAttackData.attackedCell === "hit") {
+      if (
+        computerAttackData.attackedCell === "hit" ||
+        computerAttackData.attackedCell === "sunk"
+      ) {
         computerAttackedCell.classList.add("hit-cell");
       } else if (computerAttackData.attackedCell === "miss") {
         computerAttackedCell.classList.add("miss-cell");
@@ -127,7 +130,7 @@ function playRound(x, y) {
         gameOver = true;
         return;
       }
-    }, 200);
+    }, 2000);
   }
 }
 
@@ -147,7 +150,7 @@ function displayMessages(attacker, result) {
   } else if (result === "invalid") {
     resultMsg = `${attackerMsg} Invalid attack.`;
   } else if (result === "sunk") {
-    resultMsg = `${attackerMsg} You sunk a ship!`;
+    resultMsg = `${attackerMsg} ${attacker === "player" ? "You" : "The computer"} sunk a ship!`;
   }
 
   messageElement.textContent = resultMsg;
